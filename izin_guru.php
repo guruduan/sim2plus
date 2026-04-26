@@ -1,5 +1,6 @@
 <?php
-require('../../config.php');
+//require('../../config.php');
+require_once($_SERVER['DOCUMENT_ROOT'] . '/config.php');
 require_once($CFG->dirroot . '/local/jurnalmengajar/lib.php'); // ✅ WA + waktu global
 require_once($CFG->dirroot . '/local/jurnalmengajar/classes/form/suratiguru_form.php');
 require_once($CFG->libdir.'/pdflib.php');

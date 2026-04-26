@@ -4,7 +4,8 @@
 // Revisi: untuk Sen-Kam buat 2 subkolom per tanggal (sesi awal | sesi akhir+1).
 // File lengkap; ganti isi file di server dengan ini.
 
-require(__DIR__ . '/../../config.php');
+//require(__DIR__ . '/../../config.php');
+require_once($_SERVER['DOCUMENT_ROOT'] . '/config.php');
 require_login();
 
 $context = context_system::instance();

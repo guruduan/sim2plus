@@ -4,95 +4,151 @@ defined('MOODLE_INTERNAL') || die();
 /**
  * Format tanggal Indonesia
  */
-function tanggal_indo($timestamp = null, $mode = 'full') {
-    $timestamp = $timestamp ?: time();
+if (!function_exists('tanggal_indo')) {
+    function tanggal_indo($timestamp = null, $mode = 'full') {
+        $timestamp = $timestamp ?: time();
 
-    $hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
-    $bulan = [
-        1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',
-        7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'
-    ];
+        $hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+        $bulan = [
+            1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',
+            7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'
+        ];
 
-$hariIndex = (int) date('w', $timestamp);
-$tgl = date('d', $timestamp);
-$bulanIdx  = (int) date('m', $timestamp);
-$tahun     = date('Y', $timestamp);
+        $hariIndex = (int) date('w', $timestamp);
+        $tgl = date('d', $timestamp);
+        $bulanIdx  = (int) date('m', $timestamp);
+        $tahun     = date('Y', $timestamp);
 
-    if ($mode == 'judul') {
-        return $hari[$hariIndex] . ' ' . $tgl . ' ' . $bulan[$bulanIdx] . ' ' . $tahun;
+        if ($mode == 'judul') {
+            return $hari[$hariIndex] . ' ' . $tgl . ' ' . $bulan[$bulanIdx] . ' ' . $tahun;
+        }
+
+        if ($mode == 'bulan') {
+            return $bulan[$bulanIdx] . ' ' . $tahun;
+        }
+
+        if ($mode == 'tanggal') {
+            return $tgl . ' ' . $bulan[$bulanIdx] . ' ' . $tahun;
+        }
+
+        if ($mode == 'jam') {
+            return date('H:i', $timestamp);
+        }
+
+        if ($mode == 'tglbulan') {
+            return $tgl . ' ' . $bulan[$bulanIdx];
+        }
+
+        return $hari[$hariIndex] . ', ' .
+               $tgl . ' ' .
+               $bulan[$bulanIdx] . ' ' .
+               $tahun .
+               ' Pukul ' . date('H:i', $timestamp);
     }
-
-    if ($mode == 'bulan') {
-        return $bulan[$bulanIdx] . ' ' . $tahun;
-    }
-
-    if ($mode == 'tanggal') {
-        return $tgl . ' ' . $bulan[$bulanIdx] . ' ' . $tahun;
-    }
-
-    if ($mode == 'jam') {
-        return date('H:i', $timestamp);
-}
-
-if ($mode == 'tglbulan') {
-    return $tgl . ' ' . $bulan[$bulanIdx];
-}
-    return $hari[$hariIndex] . ', ' .
-           $tgl . ' ' .
-           $bulan[$bulanIdx] . ' ' .
-           $tahun .
-           ' Pukul ' . date('H:i', $timestamp);
 }
 
 // nama murid
-function format_nama_siswa($nama) {
-    return ucwords(strtolower(trim($nama)));
+if (!function_exists('format_nama_siswa')) {
+    function format_nama_siswa($nama) {
+        return ucwords(strtolower(trim($nama)));
+    }
 }
 
 /**
  * Ambil nama kelas dari ID cohort
  */
-function get_nama_kelas($id) {
-    global $DB;
-    return $DB->get_field('cohort', 'name', ['id' => $id]) ?? "Kelas #$id";
-}
+if (!function_exists('get_nama_kelas')) {
+    function get_nama_kelas($id) {
+        global $DB;
 
+        // Validasi ID
+        if (empty($id) || !is_numeric($id)) {
+            return '-';
+        }
+
+        $nama = $DB->get_field('cohort', 'name', ['id' => $id]);
+
+        return $nama ? $nama : "Kelas #$id";
+    }
+}
 /**
  * Ambil nomor WA user dari profile field nowa
  */
-function get_user_nowa($userid) {
-    global $DB;
+if (!function_exists('get_user_nowa')) {
+    function get_user_nowa($userid) {
+        global $DB;
 
-    $sql = "SELECT d.data
-              FROM {user_info_data} d
-              JOIN {user_info_field} f ON f.id = d.fieldid
-             WHERE d.userid = :userid
-               AND f.shortname = :shortname";
+        // Validasi user ID
+        if (empty($userid) || !is_numeric($userid)) {
+            return null;
+        }
 
-    $nowa = $DB->get_field_sql($sql, [
-        'userid' => $userid,
-        'shortname' => 'nowa'
-    ]);
+        $sql = "SELECT d.data
+                  FROM {user_info_data} d
+                  JOIN {user_info_field} f ON f.id = d.fieldid
+                 WHERE d.userid = :userid
+                   AND f.shortname = :shortname";
 
-    if (empty($nowa)) {
-        return null; // jangan debugging
+        $nowa = $DB->get_field_sql($sql, [
+            'userid' => $userid,
+            'shortname' => 'nowa'
+        ]);
+
+        if (empty($nowa)) {
+            return null;
+        }
+
+        // Bersihkan hanya angka
+        $nowa = preg_replace('/[^0-9]/', '', $nowa);
+
+        // Validasi panjang minimal (opsional tapi disarankan)
+        if (strlen($nowa) < 8) {
+            return null;
+        }
+
+        return $nowa;
     }
-
-    return preg_replace('/[^0-9]/', '', $nowa);
 }
-
 /**
  * Ambil nomor wali kelas dari mapping
  */
-function get_nomor_wali_kelas($kelasid) {
-    $json = get_config('local_jurnalmengajar', 'wali_kelas_mapping');
-    $mapping = json_decode($json, true);
+if (!function_exists('get_nomor_wali_kelas')) {
+    function get_nomor_wali_kelas($kelasid) {
 
-    if (empty($mapping[$kelasid])) {
-        return null;
+        // Validasi input
+        if (empty($kelasid) || !is_numeric($kelasid)) {
+            return null;
+        }
+
+        $json = get_config('local_jurnalmengajar', 'wali_kelas_mapping');
+
+        if (empty($json)) {
+            return null;
+        }
+
+        // Decode JSON dengan fallback
+        $mapping = json_decode($json, true) ?? [];
+
+        // Pastikan array
+        if (!is_array($mapping)) {
+            return null;
+        }
+
+        // Cek apakah kelas ada di mapping
+        if (empty($mapping[$kelasid])) {
+            return null;
+        }
+
+        $userid = $mapping[$kelasid];
+
+        // Validasi user id
+        if (empty($userid) || !is_numeric($userid)) {
+            return null;
+        }
+
+        // Ambil nomor WA
+        return get_user_nowa($userid);
     }
-
-    return get_user_nowa($mapping[$kelasid]);
 }
 
 /**
@@ -196,14 +252,14 @@ function jurnalmengajar_cek_libur($tanggal) {
     return false;
 }
 /**
- * FUNGSI tanggal berhenti mengajar kelas XII
+ * Ambil cutoff berdasarkan kode kelas (VI, IX, XII)
  */
-function jurnalmengajar_get_cutoff_xii($timestamp = null) {
-    $config = get_config('local_jurnalmengajar', 'cutoff_xii');
+function jurnalmengajar_get_cutoff_by_kelas($kelas_target, $timestamp = null) {
+
+    $config = get_config('local_jurnalmengajar', 'cutoff_kelas');
 
     if (empty($config)) return null;
 
-    // kalau tidak dikirim, pakai waktu sekarang
     if ($timestamp === null) {
         $timestamp = time();
     }
@@ -216,12 +272,16 @@ function jurnalmengajar_get_cutoff_xii($timestamp = null) {
         $line = trim($line);
         if ($line == '') continue;
 
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $line)) {
+        // Format: XII|2026-04-06
+        if (!preg_match('/^([A-Z0-9]+)\|(\d{4}-\d{2}-\d{2})$/', $line, $m)) {
             continue;
         }
 
-        if (strpos($line, $tahun . '-') === 0) {
-            return strtotime($line);
+        $kelas = strtoupper($m[1]);
+        $tanggal = $m[2];
+
+        if ($kelas === strtoupper($kelas_target) && strpos($tanggal, $tahun . '-') === 0) {
+            return strtotime($tanggal);
         }
     }
 
@@ -259,107 +319,133 @@ $hariSekolah = array_map('trim', explode(',', $hariSekolah));
 /**
  * Kirim WhatsApp via Wablas
  */
-function jurnalmengajar_kirim_wa($tujuan, $pesan) {
-    global $CFG;
+if (!function_exists('jurnalmengajar_kirim_wa')) {
+    function jurnalmengajar_kirim_wa($tujuan, $pesan) {
+        global $CFG;
 
-    // Pastikan array
-    if (!is_array($tujuan)) {
-        $tujuan = [$tujuan];
-    }
+        // Validasi pesan
+        if (empty($pesan)) {
+            return false;
+        }
 
-    // Hapus duplikat
-    $tujuan = array_unique($tujuan);
+        // Pastikan array
+        if (!is_array($tujuan)) {
+            $tujuan = [$tujuan];
+        }
 
-    // Siapkan log
-    $logdir = $CFG->dataroot . '/logs';
-    if (!file_exists($logdir)) {
-        mkdir($logdir, 0755, true);
-    }
+        // Bersihkan & validasi nomor
+        $tujuan = array_map(function($n) {
+            return preg_replace('/[^0-9]/', '', $n);
+        }, $tujuan);
 
-    $logfile = $logdir . '/wa_debug.log';
+        // Hapus kosong & duplikat
+        $tujuan = array_filter(array_unique($tujuan));
 
-    // Cek boleh kirim WA
-    if (!jurnalmengajar_boleh_kirim_wa()) {
+        if (empty($tujuan)) {
+            return false;
+        }
+
+        // Siapkan log
+        $logdir = $CFG->dataroot . '/logs';
+        if (!is_dir($logdir)) {
+            mkdir($logdir, 0755, true);
+        }
+
+        $logfile = $logdir . '/wa_debug.log';
+
+        // Cek boleh kirim WA
+        if (!jurnalmengajar_boleh_kirim_wa()) {
+            file_put_contents($logfile,
+                date('Y-m-d H:i:s') . " | DIBATALKAN: Hari libur / bukan hari sekolah\n",
+                FILE_APPEND
+            );
+            return false;
+        }
+
+        // Ambil config Wablas
+        $apikey = get_config('local_jurnalmengajar', 'apikey');
+        $secret = get_config('local_jurnalmengajar', 'secretkey');
+        $wablas_url = get_config('local_jurnalmengajar', 'wablas_url');
+
+        if (empty($apikey) || empty($secret) || empty($wablas_url)) {
+            file_put_contents($logfile,
+                date('Y-m-d H:i:s') . " | ERROR CONFIG WABLAS\n",
+                FILE_APPEND
+            );
+            return false;
+        }
+
+        $token = $apikey . '.' . $secret;
+
+        // Log awal
         file_put_contents($logfile,
-            date('Y-m-d H:i:s') . " | DIBATALKAN: Hari libur / bukan hari sekolah\n",
+            "----------------------------------------\n" .
+            date('Y-m-d H:i:s') . " | Mulai kirim notifikasi\n" .
+            date('Y-m-d H:i:s') . " | Pesan: " . str_replace("\n"," | ",$pesan) . "\n",
             FILE_APPEND
         );
-        return false;
+
+        foreach ($tujuan as $nomor) {
+
+            // Validasi panjang nomor (opsional tapi bagus)
+            if (strlen($nomor) < 8) {
+                file_put_contents($logfile,
+                    date('Y-m-d H:i:s') . " | Nomor tidak valid: $nomor\n",
+                    FILE_APPEND
+                );
+                continue;
+            }
+
+            file_put_contents($logfile,
+                date('Y-m-d H:i:s') . " | Kirim WA ke $nomor\n",
+                FILE_APPEND
+            );
+
+            $data = [
+                'data' => [[
+                    'phone' => $nomor,
+                    'message' => $pesan,
+                    'secret' => false,
+                    'priority' => false
+                ]]
+            ];
+
+            $ch = curl_init();
+
+            curl_setopt_array($ch, [
+                CURLOPT_URL => $wablas_url,
+                CURLOPT_TIMEOUT => 20,
+                CURLOPT_CONNECTTIMEOUT => 10,
+                CURLOPT_HTTPHEADER => [
+                    "Authorization: $token",
+                    "Content-Type: application/json"
+                ],
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_POST => true,
+                CURLOPT_POSTFIELDS => json_encode($data)
+            ]);
+
+            $response = curl_exec($ch);
+
+            // 🔥 HANDLE ERROR CURL
+            if ($response === false) {
+                file_put_contents($logfile,
+                    date('Y-m-d H:i:s') . " | CURL ERROR: " . curl_error($ch) . "\n",
+                    FILE_APPEND
+                );
+            } else {
+                file_put_contents($logfile,
+                    date('Y-m-d H:i:s') . " | Response: $response\n",
+                    FILE_APPEND
+                );
+            }
+
+            curl_close($ch);
+        }
+
+        return true;
     }
-
-    // Ambil config Wablas
-    $apikey = get_config('local_jurnalmengajar', 'apikey');
-    $secret = get_config('local_jurnalmengajar', 'secretkey');
-    $wablas_url = get_config('local_jurnalmengajar', 'wablas_url');
-
-    if (empty($apikey) || empty($secret)) {
-        file_put_contents($logfile,
-            date('Y-m-d H:i:s') . " | ERROR API KEY\n",
-            FILE_APPEND
-        );
-        return false;
-    }
-
-    $token = $apikey . '.' . $secret;
-file_put_contents($logfile,
-    "----------------------------------------\n" .
-    date('Y-m-d H:i:s') . " | Mulai kirim notifikasi\n",
-    FILE_APPEND
-);
-file_put_contents($logfile,
-    date('Y-m-d H:i:s') . " | Pesan: " . str_replace("\n"," | ",$pesan) . "\n",
-    FILE_APPEND
-);
-foreach ($tujuan as $nomor) {
-
-    if (empty($nomor)) {
-        file_put_contents($logfile,
-            date('Y-m-d H:i:s') . " | Nomor kosong, dilewati\n",
-            FILE_APPEND
-        );
-        continue;
-    }
-
-    file_put_contents($logfile,
-        date('Y-m-d H:i:s') . " | Kirim WA ke $nomor\n",
-        FILE_APPEND
-    );
-
-    $data = [
-        'data' => [[
-            'phone' => $nomor,
-            'message' => $pesan,
-            'secret' => false,
-            'priority' => false
-        ]]
-    ];
-
-    $ch = curl_init();
-    curl_setopt_array($ch, [
-    CURLOPT_URL => $wablas_url,
-    CURLOPT_TIMEOUT => 20,
-    CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_HTTPHEADER => [
-            "Authorization: $token",
-            "Content-Type: application/json"
-        ],
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => json_encode($data)
-    ]);
-
-    $response = curl_exec($ch);
-    curl_close($ch);
-
-        file_put_contents($logfile,
-        date('Y-m-d H:i:s') . " | Response: $response\n",
-        FILE_APPEND
-    );
 }
-
-return true;
-} // <-- PENUTUP fungsi jurnalmengajar_kirim_wa()
-
 
 // ===============================
 // Fungsi ambil beban mengajar guru
@@ -370,44 +456,52 @@ function jurnalmengajar_get_beban_jam_guru_by_date($timestamp) {
     $jadwal = jurnalmengajar_get_jadwal_acuan();
     $beban = [];
 
-    // Validasi timestamp
     if (empty($timestamp) || !is_numeric($timestamp)) {
         $timestamp = time();
     }
 
-    // Ambil cutoff XII
-    $cutoff = jurnalmengajar_get_cutoff_xii($timestamp);
+    // 👉 TARUH DI SINI (sekali saja)
+    $cutoff_cache = [];
 
     foreach ($jadwal as $j) {
 
-        // Validasi userid
         if (empty($j['userid'])) {
             continue;
         }
 
         $userid = $j['userid'];
+        $kelas  = isset($j['kelas']) ? trim($j['kelas']) : '';
 
-        // Ambil & amankan kelas
-        $kelas = isset($j['kelas']) ? trim($j['kelas']) : '';
-
-        // 🔥 Filter kelas XII setelah cutoff
-        if (!empty($cutoff) && $timestamp >= $cutoff) {
-            if (!empty($kelas) && preg_match('/\bXII\b/i', $kelas)) {
-                continue;
-            }
+        // 🔍 Ambil level kelas
+        $kelas_level = null;
+        if (preg_match('/\b(VI|IX|XII)\b/i', $kelas, $match)) {
+            $kelas_level = strtoupper($match[1]);
         }
 
-        // Inisialisasi beban
+        // 🔥 GANTI bagian cutoff LAMA dengan ini
+        $cutoff = null;
+        if ($kelas_level) {
+            if (!isset($cutoff_cache[$kelas_level])) {
+                $cutoff_cache[$kelas_level] = jurnalmengajar_get_cutoff_by_kelas($kelas_level, $timestamp);
+            }
+            $cutoff = $cutoff_cache[$kelas_level];
+        }
+
+        // 🔥 Filter
+        if (!empty($cutoff) && $timestamp >= $cutoff) {
+            continue;
+        }
+
         if (!isset($beban[$userid])) {
             $beban[$userid] = 0;
         }
 
-        // Tambah beban
         $beban[$userid]++;
     }
 
     return $beban;
 }
+
 // ===============================
 // Ambil semua kelas (cohort)
 // ===============================

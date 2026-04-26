@@ -1,7 +1,6 @@
 <?php
 define('CLI_SCRIPT', true);
 require_once(__DIR__.'/../../../config.php');
-
 require_once(__DIR__.'/../jam_pelajaran_lib.php');
 require_once(__DIR__.'/../jadwal_acuan_lib.php');
 require_once(__DIR__.'/../lib.php'); // fungsi kirim WA

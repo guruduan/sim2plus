@@ -1,6 +1,7 @@
 <?php
 // File: local/jurnalmengajar/rekapnilai.php
-require_once(__DIR__ . '/../../config.php');
+//require_once(__DIR__ . '/../../config.php');
+require_once($_SERVER['DOCUMENT_ROOT'] . '/config.php');
 require_once($CFG->dirroot . '/local/jurnalmengajar/lib.php');
 require_login();
 

@@ -1,7 +1,7 @@
 <?php
 // /local/jurnalmengajar/cetak_surat_izin_form.php
-require_once('../../config.php');
-
+//require_once('../../config.php');
+require_once($_SERVER['DOCUMENT_ROOT'] . '/config.php');
 require_login();
 $context = context_system::instance();
 // Atur capability sesuai kebijakan:

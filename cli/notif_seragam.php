@@ -2,7 +2,8 @@
 <?php
 define('CLI_SCRIPT', true);
 
-require(__DIR__ . '/../../../config.php'); // tetap load Moodle (untuk mtrace)
+//require(__DIR__ . '/../../../config.php'); // tetap load Moodle (untuk mtrace)
+require_once(__DIR__ . '/../../../config.php'); ✔
 require_once($CFG->dirroot . '/local/jurnalmengajar/lib.php');
 
 

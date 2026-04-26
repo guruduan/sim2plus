@@ -5,7 +5,8 @@
 // Revisi tambahan: cetak untuk kelas XI/XII gunakan jumlah_hari - 1
 // serta perbaikan handling tanggal kosong/null untuk menghindari warning.
 
-require(__DIR__ . '/../../config.php');
+//require(__DIR__ . '/../../config.php');
+require_once($_SERVER['DOCUMENT_ROOT'] . '/config.php');
 require_login();
 
 $context = context_system::instance();

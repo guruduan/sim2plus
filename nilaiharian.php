@@ -1,6 +1,7 @@
 <?php
 // File: local/jurnalmengajar/nilaiharian.php
-require_once(__DIR__ . '/../../config.php');
+//require_once(__DIR__ . '/../../config.php');
+require_once($_SERVER['DOCUMENT_ROOT'] . '/config.php');
 require_login();
 
 use local_jurnalmengajar\form\nilai_form; // letakkan BEFORE output

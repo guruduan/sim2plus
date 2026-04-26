@@ -1,5 +1,5 @@
 <?php
-// JANGAN require config.php di sini
+
 
 function jw_load_binaan_csv(): array {
     global $CFG;

@@ -1,16 +1,5 @@
 <?php
-// Import nilai akhir Quiz → Nilai Harian (local_jm_nilaiharian).
-// Pakai salah satu: --cmid=... (id di /mod/quiz/view.php?id=CMID) ATAU --quizid=...
-//
-// Contoh:
-// php local/jurnalmengajar/cli/import_quiz_to_nilaiharian.php \
-//   --cmid=1285 --cohortid=82 --mapel="Biologi" --tanggal=2025-09-12 --teacherid=14 --replace=1
-//
-// php local/jurnalmengajar/cli/import_quiz_to_nilaiharian.php \
-//   --quizid=123 --cohortid=82 --mapel="Biologi" --tanggal=2025-09-12 --teacherid=14 --replace=1
-
 define('CLI_SCRIPT', true);
-
 require_once(__DIR__ . '/../../../config.php');
 require_once($CFG->libdir . '/clilib.php');
 

@@ -1,5 +1,6 @@
 <?php
-require('../../config.php');
+//require('../../config.php');
+require_once($_SERVER['DOCUMENT_ROOT'] . '/config.php');
 require_once($CFG->libdir.'/formslib.php');
 require_once($CFG->dirroot.'/local/jurnalmengajar/lib.php');
 

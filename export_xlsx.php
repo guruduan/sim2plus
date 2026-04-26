@@ -1,8 +1,7 @@
 <?php
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
 
-require_once(__DIR__ . '/../../config.php');
+//require_once(__DIR__ . '/../../config.php');
+require_once($_SERVER['DOCUMENT_ROOT'] . '/config.php');
 require_once(__DIR__ . '/lib.php');
 require_once(__DIR__ . '/vendor/autoload.php');
 require_login();

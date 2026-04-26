@@ -1,6 +1,6 @@
 <?php
-require('../../config.php');
-
+//require('../../config.php');
+require_once($_SERVER['DOCUMENT_ROOT'] . '/config.php');
 require_login();
 $context = context_system::instance();
 require_capability('moodle/site:config', $context);

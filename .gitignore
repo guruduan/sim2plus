@@ -2,6 +2,7 @@ vendor/
 *.log
 *.zip
 *.sql
+*.tar.gz
 node_modules/
 cli/*.txt
 cli/notif_log_*
