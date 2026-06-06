@@ -1,5 +1,4 @@
 <?php
-//require_once('../../config.php');
 require_once($_SERVER['DOCUMENT_ROOT'] . '/config.php');
 require_login();
 require_once($CFG->libdir.'/pdflib.php');

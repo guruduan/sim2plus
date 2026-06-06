@@ -143,6 +143,41 @@ Contoh:
 2026-03-23 s/d 2026-03-25',
     ''
 ));
+     $settings->add(
+    new admin_setting_configtextarea(
+        'local_jurnalmengajar/jadwal_khusus_tv',
+        'Jadwal Khusus TV',
+        'Format:
+2026-06-02 s/d 2026-06-12|HALAL BIHALAL |Tidak Ada KBM Reguler
+2026-03-10 s/d 2026-03-18|ASESMEN AKHIR SEMESTER|KBM Ditiadakan',
+        ''
+    )
+);
+$settings->add(
+    new admin_setting_configtextarea(
+        'local_jurnalmengajar/banner_tv',
+        'Banner Hari Khusus TV',
+        'Format:
+
+Tanggal tunggal:
+2026-06-01|Hari Lahir Pancasila|pancasila.png
+
+Rentang tanggal:
+2026-06-02 s/d 2026-06-12|ASESMEN AKHIR SEMESTER|asesmen.jpeg
+
+Nama file harus sama dengan file yang diupload pada menu Kelola Banner TV.',
+        ''
+    )
+);
+$settings->add(
+    new admin_setting_configtextarea(
+        'local_jurnalmengajar/tanggalasesmen',
+        'Tanggal Asesmen',
+        'Format:
+2026-06-02 s/d 2026-06-12',
+        ''
+    )
+);
 
 // ==============================
 // CUT OFF MULTI KELAS
@@ -199,6 +234,56 @@ $settings->add(new admin_setting_configtextarea(
         'Group ID atau JID (120xxx@g.us)',
         'Isi sesuai dashboard Wablas'
     ));
+
+//  tv
+$settings->add(new admin_setting_configtextarea(
+    'local_jurnalmengajar/pengumuman_tv',
+    'Pengumuman TV',
+    'Satu baris satu pengumuman',
+    '',
+    PARAM_TEXT
+));
+// guru piket
+$settings->add(new admin_setting_configtextarea(
+    'local_jurnalmengajar/guru_piket_senin',
+    'Guru Piket Senin',
+    'Satu nama per baris',
+    '',
+    PARAM_TEXT
+));
+
+$settings->add(new admin_setting_configtextarea(
+    'local_jurnalmengajar/guru_piket_selasa',
+    'Guru Piket Selasa',
+    'Satu nama per baris',
+    '',
+    PARAM_TEXT
+));
+
+$settings->add(new admin_setting_configtextarea(
+    'local_jurnalmengajar/guru_piket_rabu',
+    'Guru Piket Rabu',
+    'Satu nama per baris',
+    '',
+    PARAM_TEXT
+));
+
+$settings->add(new admin_setting_configtextarea(
+    'local_jurnalmengajar/guru_piket_kamis',
+    'Guru Piket Kamis',
+    'Satu nama per baris',
+    '',
+    PARAM_TEXT
+));
+
+
+$settings->add(new admin_setting_configtextarea(
+    'local_jurnalmengajar/guru_piket_jumat',
+    'Guru Piket Jumat',
+    'Satu nama per baris',
+    '',
+    PARAM_TEXT
+));
 
     // =========================
     // HALAMAN WALI KELAS
